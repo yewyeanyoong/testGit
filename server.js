@@ -1,6 +1,7 @@
 const express = require('express');
 const { Pool } = require('pg');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -10,6 +11,19 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
+
+// Automatically creates tables and loads data from database/studentdb.sql on startup
+async function initDatabase() {
+  try {
+    const sqlPath = path.join(__dirname, 'database', 'studentdb.sql');
+    const sql = fs.readFileSync(sqlPath, 'utf8');
+    await pool.query(sql);
+    console.log('Database initialized successfully from studentdb.sql');
+  } catch (err) {
+    console.error('Database initialization note:', err.message);
+  }
+}
+initDatabase();
 
 // Serves index.html, page1.html, and other static files from your root folder
 app.use(express.static(__dirname));
