@@ -12,7 +12,7 @@ const db = new Pool({
 
 // Serves index.html when visiting https://testgit-hk72.onrender.com/
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
+    res.sendFile(path.join(__dirname, "..", "index.html"));
 });
 
 // Runs when user clicks <a href="/students">
