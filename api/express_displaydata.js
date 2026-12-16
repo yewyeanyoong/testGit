@@ -16,7 +16,7 @@ app.get("/", (req, res) => {
 });
 
 // Runs when user clicks <a href="/students">
-app.get("/students", async (req, res) => {
+app.get("/api", async (req, res) => {
     try {
         const results = await db.query("SELECT * FROM student");
         let output = "<h2>Student List</h2>";
