@@ -29,6 +29,13 @@ initDatabase();
 app.use(express.static(__dirname));
 app.use(express.json());
 
+app.get('/api/', (req, res) => {
+  res.json({
+    message: 'API is running',
+    endpoints: ['/api/test-db']
+  });
+});
+
 // Example route to test your database connection
 app.get('/api/test-db', async (req, res) => {
   try {
