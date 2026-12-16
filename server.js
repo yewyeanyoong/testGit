@@ -25,18 +25,31 @@ async function initDatabase() {
 }
 initDatabase();
 
-// Serves index.html, page1.html, and other static files from your root folder
-app.use(express.static(__dirname));
+// Middleware to parse form data, JSON, and serve static files (including index.html at "/")
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(express.static(__dirname));
 
-app.get('/api/', (req, res) => {
-  res.json({
-    message: 'API is running',
-    endpoints: ['/api/test-db']
-  });
+// Displays student data when user clicks <a href="/api">
+app.get('/api', async (req, res) => {
+  try {
+    const results = await pool.query('SELECT * FROM student');
+    let output = '<h2>Student List</h2>';
+
+    if (results.rows.length === 0) {
+      output += '<p>No students found in the database yet.</p>';
+    } else {
+      results.rows.forEach(student => {
+        output += `ID: ${student.id}<br>Name: ${student.name}<br>Age: ${student.age}<br><br>`;
+      });
+    }
+    res.send(output);
+  } catch (err) {
+    res.status(500).send('Database error: ' + err.message);
+  }
 });
 
-// Example route to test your database connection
+// Route to test your database connection
 app.get('/api/test-db', async (req, res) => {
   try {
     const result = await pool.query('SELECT NOW()');
